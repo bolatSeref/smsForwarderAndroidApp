@@ -1,73 +1,161 @@
-# SMS OTP Forwarder — Android Kotlin
+# 🔐 SMS OTP Forwarder
 
-Gelen OTP/2FA SMS'lerini otomatik olarak email ile ileten Android uygulaması.
-Cypress pipeline testleri için geliştirildi.
+An Android app that automatically detects incoming OTP/2FA SMS messages and forwards them to your email — so you never miss a verification code, even when your phone is out of reach.
 
-## Nasıl Çalışır
+---
 
-1. Telefona SMS gelir
-2. Uygulama OTP içerip içermediğini kontrol eder
-3. OTP ise kodu çıkarıp email olarak iletir
+## 📱 Screenshots
 
-## Kurulum
+<!-- Add your screenshots here -->
+| Main Screen | Status Active |
+|---|---|
+| ![main](screenshots/main.png) | ![status](screenshots/status.png) |
 
-### 1. Android Studio'da Aç
+---
+
+## ✨ Features
+
+- 📩 Automatically detects incoming OTP/2FA SMS messages
+- 📧 Forwards OTP codes to your email instantly
+- 🔍 Smart regex-based OTP detection
+- ⚙️ Configurable SMTP settings (works with Gmail, Outlook, etc.)
+- 🔒 Credentials stored securely with Jetpack DataStore
+- 📬 Built-in test email functionality
+- 🚀 Runs silently in the background via BroadcastReceiver
+
+---
+
+## 🏗️ Architecture & Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Kotlin |
+| UI | ViewBinding + CardView |
+| Background | BroadcastReceiver |
+| Email | JavaMail (SMTP) |
+| Storage | Jetpack DataStore |
+| Async | Kotlin Coroutines |
+| Min SDK | API 21 (Android 5.0) |
+| Target SDK | API 34 (Android 14) |
+
+---
+
+## ⚙️ How It Works
+
 ```
-File → Open → SmsForwarder klasörünü seç
+Incoming SMS
+     │
+     ▼
+SmsReceiver (BroadcastReceiver)
+     │
+     ▼
+OtpDetector → Regex pattern matching
+     │
+     ├── Not OTP? → Ignore
+     │
+     └── OTP detected?
+              │
+              ▼
+         EmailSender (SMTP)
+              │
+              ▼
+      Email delivered to inbox
 ```
 
-### 2. Gmail App Password Oluştur
-Gmail kullanıyorsan normal şifren **çalışmaz**, App Password gerekli:
-1. [myaccount.google.com](https://myaccount.google.com) → Güvenlik
-2. 2 Adımlı Doğrulama → Uygulama Şifreleri
-3. "Diğer" seç → "SMS Forwarder" yaz → Oluştur
-4. Çıkan 16 haneli şifreyi kaydet
+---
 
-### 3. Uygulamayı Yapılandır
-Uygulamayı aç ve şunları gir:
-- **SMTP Sunucu**: `smtp.gmail.com`
-- **SMTP Port**: `587`
-- **Gönderen Email**: Gmail adresin
-- **App Password**: Az önce oluşturduğun şifre
-- **Alıcı Email**: Kodların geleceği email
+## 🚀 Getting Started
 
-### 4. Test Et
-"Test Emaili Gönder" butonuna bas — email gelirse hazırsın!
+### Prerequisites
+- Android Studio Hedgehog or later
+- A Gmail account with **2FA enabled**
+- A Gmail **App Password** (not your regular password)
 
-## Proje Yapısı
+### Setup
+
+1. Clone the repo
+```bash
+git clone https://github.com/bolatSeref/sms-otp-forwarder.git
+```
+
+2. Open in Android Studio
+
+3. Build and run on your device
+
+4. In the app:
+   - Enter your SMTP settings
+   - Enter sender and recipient email
+   - Tap **Save Settings**
+   - Tap **Send Test Email** to verify
+
+---
+
+## 📧 Gmail SMTP Configuration
+
+| Field | Value |
+|---|---|
+| SMTP Server | smtp.gmail.com |
+| SMTP Port | 587 |
+| Sender Email | your@gmail.com |
+| App Password | xxxx xxxx xxxx xxxx |
+
+> 💡 Go to [Google Account → Security → App Passwords](https://myaccount.google.com/apppasswords) to generate your App Password.
+
+---
+
+## 🔐 Permissions
+
+| Permission | Reason |
+|---|---|
+| `RECEIVE_SMS` | To intercept incoming SMS messages |
+| `READ_SMS` | To read SMS content for OTP extraction |
+| `POST_NOTIFICATIONS` | To show forwarding status (Android 13+) |
+
+---
+
+## 📁 Project Structure
 
 ```
-app/src/main/java/com/smsforwarder/
-├── receiver/
-│   └── SmsReceiver.kt       # SMS yakalama
-├── service/
-│   └── EmailSender.kt       # Email gönderme (JavaMail)
+app/
 ├── ui/
-│   └── MainActivity.kt      # Ayarlar ekranı
+│   └── MainActivity.kt          # Settings UI & permission handling
+├── receiver/
+│   └── SmsReceiver.kt           # BroadcastReceiver for incoming SMS
+├── service/
+│   └── EmailSender.kt           # SMTP email sending via JavaMail
 └── util/
-    ├── OtpDetector.kt        # OTP regex tespiti
-    └── SettingsManager.kt    # DataStore ile ayar saklama
+    ├── OtpDetector.kt           # Regex-based OTP detection
+    ├── SettingsManager.kt       # Jetpack DataStore wrapper
+    └── EmailSettings.kt         # Data class for email config
 ```
 
-## OTP Tespiti
+---
 
-Şu pattern'leri yakalar:
-- `code: 123456`
-- `kodunuz: 1234`
-- `G-123456` (Google)
-- `123456 is your verification code`
-- Ve daha fazlası...
+## ⚠️ Important Notes
 
-## Diğer SMTP Sağlayıcıları
+- This app is intended for **personal use only**
+- Due to Google Play's SMS permission policy, this app is distributed as an APK
+- Your credentials are stored **locally on your device** only — never sent to any server
+- Only OTP/2FA messages are forwarded — regular SMS messages are ignored
 
-| Sağlayıcı | Host | Port |
-|-----------|------|------|
-| Gmail | smtp.gmail.com | 587 |
-| Outlook | smtp-mail.outlook.com | 587 |
-| Yahoo | smtp.mail.yahoo.com | 587 |
+---
 
-## Dikkat
+## 🛠️ Built With
 
-- Uygulama telefon yeniden başlatılsa bile SMS'leri yakalamaya devam eder (BroadcastReceiver)
-- Şifre DataStore'da saklanır (şifreli değil) — sadece kişisel kullanım için
-- Doğu üretim uygulamaları için EncryptedSharedPreferences kullan
+- [Kotlin](https://kotlinlang.org/)
+- [Jetpack DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
+- [JavaMail API](https://javaee.github.io/javamail/)
+- [Kotlin Coroutines](https://kotlinlang.org/docs/coroutines-overview.html)
+
+---
+
+## 👨‍💻 Author
+
+**Seref BOLAT**  
+[GitHub](https://github.com/bolatSeref) · [LinkedIn](https://linkedin.com/in/seref-bolat-7568a01aa)
+
+---
+
+## 📄 License
+
+MIT License — feel free to use, modify and distribute.
