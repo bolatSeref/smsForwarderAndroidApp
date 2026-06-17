@@ -1,0 +1,13 @@
+R_DEF: Internal format may change without notice
+local
+drawable input_background
+id btnSave
+id btnTest
+id etRecipientEmail
+id etSenderEmail
+id etSenderPassword
+id etSmtpHost
+id etSmtpPort
+id tvStatus
+layout activity_main
+style Theme.SmsForwarder
