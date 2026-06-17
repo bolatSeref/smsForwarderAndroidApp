@@ -26,9 +26,9 @@ class MainActivity : AppCompatActivity() {
     ) { permissions ->
         val allGranted = permissions.values.all { it }
         if (allGranted) {
-            showStatus("✅ İzinler verildi. Uygulama aktif.")
+            showStatus("✅ Permissions granted. App is active.")
         } else {
-            showStatus("❌ SMS izni gerekli! Lütfen izin verin.")
+            showStatus("❌ SMS permission required! Please grant permission.")
         }
     }
 
@@ -78,24 +78,24 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             settingsManager.saveSettings(settings)
-            showStatus("✅ Ayarlar kaydedildi")
+            showStatus("✅ Settings saved")
         }
     }
 
     private fun testEmail() {
-        showStatus("📧 Test emaili gönderiliyor...")
+        showStatus("📧 Sending test email...")
         lifecycleScope.launch {
             val settings = settingsManager.settingsFlow.first()
             val result = EmailSender.sendOtpEmail(
                 settings = settings,
                 sender = "Test",
                 otpCode = "123456",
-                fullMessage = "Bu bir test mesajıdır. OTP kodunuz: 123456"
+                fullMessage = "This is a test message. Your OTP code: 123456"
             )
             if (result.isSuccess) {
-                showStatus("✅ Test emaili gönderildi!")
+                showStatus("✅ Test email sent!")
             } else {
-                showStatus("❌ Hata: ${result.exceptionOrNull()?.message}")
+                showStatus("❌ Error: ${result.exceptionOrNull()?.message}")
             }
         }
     }
@@ -116,7 +116,7 @@ class MainActivity : AppCompatActivity() {
         if (missing.isNotEmpty()) {
             permissionLauncher.launch(missing.toTypedArray())
         } else {
-            showStatus("✅ Uygulama aktif — OTP'ler email'e iletilecek")
+            showStatus("✅ App is active — OTPs will be forwarded to email")
         }
     }
 

@@ -25,26 +25,26 @@ class SmsReceiver : BroadcastReceiver() {
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         if (messages.isNullOrEmpty()) return
 
-        // Çoklu parçalı SMS'leri birleştir
-        val sender = messages[0].originatingAddress ?: "Bilinmeyen"
+        // Combine multi-part SMS messages
+        val sender = messages[0].originatingAddress ?: "Unknown"
         val body = messages.joinToString("") { it.messageBody }
 
-        Log.d(TAG, "SMS alındı. Gönderen: $sender")
+        Log.d(TAG, "SMS received. Sender: $sender")
 
-        // OTP mu kontrol et
+        // Check if OTP
         if (!OtpDetector.isOtpMessage(body)) {
-            Log.d(TAG, "OTP değil, atlandı")
+            Log.d(TAG, "Not an OTP, skipped")
             return
         }
 
         val otpCode = OtpDetector.extractOtpCode(body) ?: run {
-            Log.w(TAG, "OTP kodu çıkarılamadı")
+            Log.w(TAG, "Could not extract OTP code")
             return
         }
 
-        Log.d(TAG, "OTP tespit edildi: $otpCode")
+        Log.d(TAG, "OTP detected: $otpCode")
 
-        // Email gönder
+        // Send email
         scope.launch {
             try {
                 val settings = SettingsManager(context).settingsFlow.first()
@@ -55,12 +55,12 @@ class SmsReceiver : BroadcastReceiver() {
                     fullMessage = body
                 )
                 if (result.isSuccess) {
-                    Log.d(TAG, "✅ OTP email gönderildi")
+                    Log.d(TAG, "✅ OTP email sent")
                 } else {
-                    Log.e(TAG, "❌ Email gönderilemedi: ${result.exceptionOrNull()?.message}")
+                    Log.e(TAG, "❌ Failed to send email: ${result.exceptionOrNull()?.message}")
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Hata", e)
+                Log.e(TAG, "Error", e)
             }
         }
     }

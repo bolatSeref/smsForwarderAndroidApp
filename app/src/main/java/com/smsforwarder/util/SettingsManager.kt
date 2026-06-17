@@ -13,7 +13,7 @@ data class EmailSettings(
     val smtpHost: String = "smtp.gmail.com",
     val smtpPort: String = "587",
     val senderEmail: String = "",
-    val senderPassword: String = "",   // Gmail App Password kullan!
+    val senderPassword: String = "",   //Use gmail app password
     val recipientEmail: String = ""
 )
 

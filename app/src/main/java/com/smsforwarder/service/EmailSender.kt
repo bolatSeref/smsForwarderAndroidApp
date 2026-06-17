@@ -21,7 +21,7 @@ object EmailSender {
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             if (settings.senderEmail.isEmpty() || settings.senderPassword.isEmpty() || settings.recipientEmail.isEmpty()) {
-                return@withContext Result.failure(Exception("Email ayarları eksik"))
+                return@withContext Result.failure(Exception("Email settings are incomplete"))
             }
 
             val props = Properties().apply {
@@ -37,7 +37,7 @@ object EmailSender {
                     PasswordAuthentication(settings.senderEmail, settings.senderPassword)
             })
 
-            val subject = "OTP Kodu:"
+            val subject = "OTP Code:"
             val body = """
                 $fullMessage
                            """.trimMargin()
@@ -50,11 +50,11 @@ object EmailSender {
             }
 
             Transport.send(message)
-            Log.d(TAG, "Email gönderildi: $otpCode")
+            Log.d(TAG, "Email sent: $otpCode")
             Result.success(Unit)
 
         } catch (e: Exception) {
-            Log.e(TAG, "Email gönderilemedi", e)
+            Log.e(TAG, "Failed to send email", e)
             Result.failure(e)
         }
     }
